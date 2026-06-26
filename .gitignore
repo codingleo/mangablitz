@@ -1,0 +1,57 @@
+# Kavita + *arr self-hosted manga/books library
+# Generated data and config (not committed)
+
+# Local environment (PUID/PGID/TZ) — copy from .env.example
+.env
+
+# Unified data root (qBittorrent downloads + imported media)
+# Keep the directory tree via .gitkeep; ignore real content.
+data/*
+!data/torrents/
+!data/media/
+data/torrents/*
+!data/torrents/*/
+data/torrents/*/*
+!data/torrents/*/.gitkeep
+data/media/*
+!data/media/*/
+data/media/*/*
+!data/media/*/.gitkeep
+
+# Per-app runtime config + databases (Prowlarr, qBittorrent, Kapowarr, ...)
+config/*
+!config/*/
+config/*/*
+!config/*/.gitkeep
+# Tailscale Serve template is a committed config (no secrets); state dir is not.
+!config/tailscale-serve/serve.json
+config/tailscale/*
+!config/tailscale/.gitkeep
+
+# Config backups (tarballs from scripts/backup-config.sh)
+backups/
+
+# Legacy storage layout (migrated into data/media/) — ignore any leftovers
+storage/
+
+# Kavita runtime config and database
+kavita-config/*
+!kavita-config/.gitkeep
+
+# Temp downloads, logs, test artifacts
+downloads/
+.verify-out/
+*.log
+*.cbz
+*.epub
+*.pdf
+
+# OS / editor
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Claude Code harness state
+.claude/
