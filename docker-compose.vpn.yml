@@ -32,8 +32,8 @@ services:
       - TZ=${TZ:-America/Sao_Paulo}
     ports:
       - "8080:8080"        # qBittorrent WebUI, now published via gluetun
-      - "6881:6881"
-      - "6881:6881/udp"
+      - "${TORRENTING_PORT:-56881}:${TORRENTING_PORT:-56881}"
+      - "${TORRENTING_PORT:-56881}:${TORRENTING_PORT:-56881}/udp"
     restart: unless-stopped
 
   qbittorrent:

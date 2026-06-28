@@ -81,7 +81,78 @@ Enable Kavita **OPDS** under Settings → your user → OPDS to get the feed URL
   download-client host in Prowlarr/Kapowarr from `qbittorrent` to `gluetun`.
 - **SSD space:** in qBittorrent set a share-ratio limit + "remove torrent on
   completion" so seeding torrents don't fill the 1TB (imported media is a
-  hardlink and survives torrent removal).
+  hardlink and survives torrent removal). **Exception: private trackers** like
+  MyAnonaMouse are ratio-based — do NOT auto-remove their torrents; keep them
+  seeding (see §7).
+
+## 7. qBittorrent peer port + MyAnonaMouse connectability
+Private trackers reject and may IP-blacklist the default BitTorrent port. The
+stack uses a non-default peer port and opens it on the router via UPnP — **no
+VPN, no router admin panel needed** (the locked TIM Wizard router still has UPnP
+enabled and the line is not behind CGNAT).
+
+**Peer port:** set by `TORRENTING_PORT` in `.env` (default `56881`). Must stay
+**out of the 6881–6999 range** — that's the original BitTorrent client's range,
+blacklisted by MyAnonaMouse and others (error: *"Port 6881 is blacklisted"*,
+plus a possible 48h IP block). The compose wires this single var into both the
+qBittorrent `TORRENTING_PORT` env and the published host ports (TCP + UDP).
+
+**Confirm there's no CGNAT** (required for any port-forward to work). Install
+`miniupnpc` and list the IGD:
+```bash
+sudo apt-get install -y miniupnpc
+upnpc -l | grep -E 'IGD|ExternalIPAddress'
+```
+If `ExternalIPAddress` matches `curl ifconfig.me`, you have a real public IP →
+port forwarding works. If it's a `100.64.x.x` address, you're behind CGNAT —
+use the VPN path (§6) or ask the ISP for a public IP instead.
+
+**Open + keep the port open** (survives router reboots and the Pi's dynamic DHCP
+IP). `scripts/upnp-port-forward.sh` re-adds the mapping; a systemd timer fires it
+every ~20min and on boot:
+```bash
+sudo install -m755 scripts/upnp-port-forward.sh /usr/local/bin/upnp-port-forward.sh
+
+sudo tee /etc/systemd/system/upnp-refresh.service >/dev/null <<'EOF'
+[Unit]
+Description=Refresh qBittorrent UPnP port mapping (tracker connectability)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/upnp-port-forward.sh
+EOF
+
+sudo tee /etc/systemd/system/upnp-refresh.timer >/dev/null <<'EOF'
+[Unit]
+Description=Periodically refresh qBittorrent UPnP port mapping
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=20min
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now upnp-refresh.timer
+```
+Verify from **outside** the network: `curl https://ifconfig.co/port/56881` →
+`{"reachable":true}`. MyAnonaMouse's own `Connectable` flag flips to *yes* on its
+next connect-back check (minutes–hours after the port is open), not instantly.
+
+**qBittorrent settings for ratio/bonus on MAM:**
+- Disable torrent queueing (Options → BitTorrent) so all torrents seed at once,
+  not just the active-uploads cap.
+- Leave ratio / seeding-time limits **off** so MAM torrents seed 24/7 — needed
+  to satisfy MAM's minimum seed time and avoid hit-and-run penalties.
+- MAM awards **bonus points for seed time** (not just uploaded bytes), so a
+  connectable box that seeds many/large torrents (audiobooks) builds ratio even
+  with few leechers; convert points to upload credit in the MAM bonus store.
+
+> **Indexer note:** only qBittorrent's *peer port* changed here. Prowlarr's MAM
+> session (`mamId`, ASN-locked to the home connection) is untouched, and because
+> we use UPnP rather than a VPN, there's no VPN ASN to whitelist as a seedbox.
 - **Updates:** `make maintenance-up` runs Diun → notifies when images update
   (notify-only; you choose when to `make down && make up` to apply).
 - **Backups:** `make backup` (or cron `scripts/backup-config.sh /mnt/ssd/backups`)

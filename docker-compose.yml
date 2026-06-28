@@ -64,14 +64,15 @@ services:
       - PGID=${PGID:-1000}
       - TZ=${TZ:-America/Sao_Paulo}
       - WEBUI_PORT=8080
-      - TORRENTING_PORT=6881
+      # Must stay out of the 6881–6999 range (blacklisted by MAM and others).
+      - TORRENTING_PORT=${TORRENTING_PORT:-56881}
     volumes:
       - ./config/qbittorrent:/config
       - ./data:/data
     ports:
       - "8080:8080"
-      - "6881:6881"
-      - "6881:6881/udp"
+      - "${TORRENTING_PORT:-56881}:${TORRENTING_PORT:-56881}"
+      - "${TORRENTING_PORT:-56881}:${TORRENTING_PORT:-56881}/udp"
     restart: unless-stopped
 
   # ---- Manga / comics manager (Sonarr-for-comics) -------------------------
