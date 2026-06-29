@@ -94,7 +94,19 @@ mount | grep /mnt/ssd           # SSD actually mounted?
 docker ps -a                    # which containers died (Exited 255 = lost the RAM race)
 ```
 > **journald is volatile here** — `journalctl -b -1` (previous/crashed boot) is EMPTY, so the
-> crash moment is unrecoverable. TODO: enable persistent journald (`/var/log/journal`).
+> crash moment is unrecoverable.
+
+**Make the next crash diagnosable — enable persistent journald** (do this once, on the Pi):
+```bash
+sudo mkdir -p /var/log/journal
+sudo systemd-tmpfiles --create --prefix /var/log/journal
+sudo systemctl restart systemd-journald
+journalctl --list-boots          # should now show more than just boot 0
+```
+After this, a hang followed by a power-cycle leaves `journalctl -b -1` populated, so you can
+see whether the prior boot died of under-voltage/USB-drop vs memory thrash. Cost: a small
+amount of extra SD writes (acceptable; logs are capped by `SystemMaxUse`, default ~10% of the
+fs). Optionally cap it: `sudo mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\nSystemMaxUse=200M\n' | sudo tee /etc/systemd/journald.conf.d/cap.conf && sudo systemctl restart systemd-journald`.
 
 ## Key files & backups (on the Pi)
 
