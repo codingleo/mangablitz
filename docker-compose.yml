@@ -1,9 +1,10 @@
 # mangablitz — self-hosted manga + books library with the *arr automation stack.
 #
-# Flow:  Prowlarr (indexers) -> Kapowarr / LazyLibrarian (decide & grab)
-#        -> qBittorrent (download to /data/torrents) -> hardlink/import into
-#        /data/media/{manga,books} -> Kavita scans & serves for reading.
-#        FlareSolverr unblocks Cloudflare-protected indexers for Prowlarr.
+# Flow:  Prowlarr (indexers) -> LazyLibrarian (books/MAM)
+#        Kapowarr (GetComics DDL) -> qBittorrent (torrents) -> /data/torrents/*
+#        -> import into /data/media/{manga,books,comics} -> Kavita scans & serves.
+#        Suwayomi (extensions) -> /data/media/manga. FlareSolverr for Prowlarr,
+#        Suwayomi, and Kapowarr (each app configures its own URL).
 #
 # All paths use a single shared ./data root so imports are instant hardlinks
 # (same filesystem) instead of slow copies. Volumes are relative so the same
@@ -75,7 +76,9 @@ services:
       - "${TORRENTING_PORT:-56881}:${TORRENTING_PORT:-56881}/udp"
     restart: unless-stopped
 
-  # ---- Manga / comics manager (Sonarr-for-comics) -------------------------
+  # ---- Western comics manager (GetComics / DDL — not Prowlarr) ------------
+  # Searches GetComics only. Wire FlareSolverr + qBit in UI or bootstrap-kapowarr.sh.
+  # See docs/KAPOWARR.md. Imports to /data/media/comics for Kavita /comics.
   kapowarr:
     image: mrcas/kapowarr:latest
     container_name: kapowarr

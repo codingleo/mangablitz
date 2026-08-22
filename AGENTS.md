@@ -36,6 +36,7 @@
 | `./scripts/bootstrap-pi.sh urls` | LAN URLs |
 | `./scripts/add-mam-indexer.sh '<mam_id>'` | MAM → Prowlarr + LazyLibrarian Torznab |
 | `./scripts/wire-lazylibrarian-mam.sh` | Re-point LL Torznab to MAM (if stuck on Nyaa id 1) |
+| `./scripts/bootstrap-kapowarr.sh` | Kapowarr FlareSolverr + concurrent DDL defaults |
 | `./scripts/tailscale-serve.sh` | Kavita on HTTPS after Tailscale login |
 | `./scripts/scan-library.sh` | On-disk vs Kavita index counts |
 | `KAVITA_PASS=... ./scripts/kavita-scan.sh` | Trigger Kavita scan-all via API |
@@ -68,6 +69,16 @@ scripts/mode.sh books      # Prowlarr + LazyLibrarian up, Suwayomi stopped
   FlareSolverr proxy setting. Env vars in `docker-compose.yml`.
 - **Downloads:** `/data/media/manga` (CBZ) → Kavita manga library.
 - **mam_id** for torrent books is unrelated — that is MAM via Prowlarr/LazyLibrarian.
+
+## Kapowarr + Western comics (not Prowlarr)
+
+- **Source:** GetComics / DDL (Mega, Pixeldrain, …) — **no** Prowlarr/Torznab/MAM indexers.
+  See [docs/KAPOWARR.md](docs/KAPOWARR.md).
+- **FlareSolverr:** `http://flaresolverr:8191` in Kapowarr Settings (separate from Prowlarr/Suwayomi).
+- **Paths:** root `/data/media/comics`, staging `/data/torrents/comics` → Kavita **Comic** `/comics`.
+- **Defaults:** `./scripts/bootstrap-kapowarr.sh` (FlareSolverr URL, concurrent DDL=3).
+- **Blocklist:** failed GetComics URLs are blocked — clear in Kapowarr Settings → Blocklist to retry.
+- **qBittorrent:** only for GetComics torrent links; MAM book torrents use LazyLibrarian.
 
 ## Downloads are locked to the SSD
 

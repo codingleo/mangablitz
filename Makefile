@@ -1,5 +1,5 @@
 .PHONY: up down ps logs config restart clean dirs download scan scan-kavita urls verify help \
-        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-pi
+        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-kapowarr bootstrap-pi
 
 COMPOSE = docker compose
 
@@ -30,6 +30,7 @@ help:
 	@echo "  bootstrap-prowlarr   Inventory + ensure qBittorrent client in Prowlarr"
 	@echo "  bootstrap-mam        Add MyAnonamouse to Prowlarr (needs mamId: make bootstrap-mam MAM_ID=...)"
 	@echo "  wire-mam             Point LazyLibrarian Torznab at Prowlarr MAM indexer"
+	@echo "  bootstrap-kapowarr   Kapowarr FlareSolverr + concurrent DDL defaults"
 	@echo "  bootstrap-pi         Pi health check (run on the Pi: status + URLs)"
 	@echo ""
 
@@ -114,6 +115,9 @@ bootstrap-mam:
 
 wire-mam:
 	@bash scripts/wire-lazylibrarian-mam.sh
+
+bootstrap-kapowarr:
+	@bash scripts/bootstrap-kapowarr.sh
 
 bootstrap-pi:
 	@bash scripts/bootstrap-pi.sh status

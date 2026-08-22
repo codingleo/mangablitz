@@ -61,6 +61,7 @@ status() {
   echo "--- Next steps if fresh ---"
   echo "  MAM:     ./scripts/add-mam-indexer.sh '<mam_id>'  (MAM Preferences → Security)"
   echo "  LL→MAM:  ./scripts/wire-lazylibrarian-mam.sh if wanted books don't hit qBit"
+  echo "  Kapowarr: ./scripts/bootstrap-kapowarr.sh — docs/KAPOWARR.md (GetComics, not Prowlarr)"
   echo "  Suwayomi: docs/SUWAYOMI-EXTENSIONS.md — install MangaDex + MANGA Plus, etc."
   echo "  Kavita:  ./scripts/scan-library.sh then KAVITA_PASS=... ./scripts/kavita-scan.sh"
   echo "  Guide:   docs/PI-BOOTSTRAP.md"

@@ -8,30 +8,25 @@ lifts onto a Raspberry Pi 5 (arm64) for Phase 2.
 
 ```
             ┌─────────────┐   indexers    ┌──────────────┐
-            │  Prowlarr   │──────────────▶│ FlareSolverr │ (solves Cloudflare)
-            │ (the brain) │               └──────────────┘
+            │  Prowlarr   │──────────────▶│ FlareSolverr │
+            │  (MAM etc.) │               └──────────────┘
             └──────┬──────┘
-        syncs apps │  feeds search results
-        ┌──────────┴───────────┐
-        ▼                      ▼
- ┌─────────────┐        ┌───────────────┐
- │  Kapowarr   │        │ LazyLibrarian │      grabs sent to ↓
- │  (comics)   │        │    (books)    │
- └──────┬──────┘        └───────┬───────┘
-        └───────────┬───────────┘
-                    ▼
-            ┌───────────────┐  downloads to /data/torrents
-            │  qBittorrent  │───────────────┐
-            └───────────────┘               │ hardlink/import
-                                            ▼
-                                  /data/media/{manga,books}
-                                            │ scanned by
-                                            ▼
-                                   ┌─────────────────┐
-                                   │     Kavita      │  read on iPad / web
-                                   └─────────────────┘
-
-  mloader (official Manga Plus) ──▶ data/media/manga   (supplementary source)
+                   │ Torznab
+                   ▼
+            ┌───────────────┐     GetComics/DDL      ┌─────────────┐
+            │ LazyLibrarian │                        │  Kapowarr   │
+            │    (books)    │                        │  (comics)   │
+            └───────┬───────┘                        └──────┬──────┘
+                    │                                       │
+        ┌───────────┴───────────┐              ┌────────────┴────────────┐
+        ▼                       ▼              ▼                         ▼
+ ┌─────────────┐         ┌───────────┐  ┌─────────────┐          ┌───────────┐
+ │ qBittorrent │         │  Suwayomi │  │ qBittorrent │          │FlareSolverr│
+ │(MAM books)  │         │  (manga)  │  │(GC torrents)│          │ (Kapowarr) │
+ └──────┬──────┘         └─────┬─────┘  └──────┬──────┘          └───────────┘
+        └──────────┬───────────┴───────────────┘
+                   ▼
+         /data/media/{manga,books,comics}  →  Kavita (scan libraries)
 ```
 
 Everything shares a single `./data` root so imports are **instant hardlinks**
@@ -44,7 +39,7 @@ Everything shares a single `./data` root so imports are **instant hardlinks**
 | Kavita        | http://localhost:5000    | Reader / front-end (iPad, web)      |
 | Prowlarr      | http://localhost:9696    | Indexer/tracker manager (the brain) |
 | qBittorrent   | http://localhost:8080    | Download client (torrents)          |
-| Kapowarr      | http://localhost:5656    | Manga/comics manager                |
+| Kapowarr      | http://localhost:5656    | Western comics (GetComics; not Prowlarr) |
 | LazyLibrarian | http://localhost:5299    | Books manager (Readarr replacement) |
 | FlareSolverr  | http://localhost:8191    | Cloudflare solver (API, no UI)      |
 
@@ -77,19 +72,19 @@ Do these in order — each app needs the previous one configured.
    default save path to `/data/torrents`.
 2. **FlareSolverr** (:8191): no UI — just confirm it returns JSON in a browser.
 3. **Prowlarr** (:9696):
-   - Add your indexers (Settings → Indexers).
+   - Add your indexers (Settings → Indexers) — e.g. MyAnonamouse via `make bootstrap-mam`.
    - Add FlareSolverr (Settings → Indexers → add a *FlareSolverr* proxy, tag it).
    - Add qBittorrent as a download client (Settings → Download Clients, host
      `qbittorrent`, port `8080`).
-   - Add **Kapowarr** and **LazyLibrarian** under Settings → Apps so Prowlarr
-     auto-syncs indexers to them.
-4. **Kapowarr** (:5656): set root folder `/data/media/comics`, download folder
-   `/data/torrents/comics`, and connect qBittorrent (host `qbittorrent`, port `8080`).
-5. **LazyLibrarian** (:5299): set the eBook destination `/data/media/books`,
-   download dir `/data/torrents/books`, and connect qBittorrent + indexers.
-6. **Kavita** (:5000): create your admin account on first run, then add libraries
-   at `/manga`, `/books`, and `/comics`. After downloads, **scan libraries** —
-   Kavita does not auto-import from the *arr apps (`make scan-kavita KAVITA_PASS=...`).
+   - **LazyLibrarian only** — Prowlarr does not sync indexers to Kapowarr.
+4. **Kapowarr** (:5656): root `/data/media/comics`, download `/data/torrents/comics`,
+   FlareSolverr `http://flaresolverr:8191`, qBittorrent client — see
+   **[docs/KAPOWARR.md](docs/KAPOWARR.md)** or `make bootstrap-kapowarr`.
+5. **LazyLibrarian** (:5299): eBook destination `/data/media/books`,
+   download dir `/data/torrents/books`, qBittorrent + Torznab to Prowlarr MAM
+   (`make wire-mam` if Torznab points at the wrong indexer).
+6. **Kavita** (:5000): libraries at `/manga`, `/books`, `/comics`. After downloads,
+   **scan libraries** — Kavita does not auto-import (`make scan-kavita KAVITA_PASS=...`).
 
 > Containers reach each other by name on the compose network — use `qbittorrent`,
 > `flaresolverr`, `kapowarr`, etc. as hostnames (not `localhost`) when wiring apps.
@@ -168,6 +163,8 @@ These are opt-in and don't affect the base `make up` / `make verify`:
 | `make backup` | Tarball `config/` (the brains) to `./backups`, excluding media. |
 | `make bootstrap-prowlarr` | Inventory Prowlarr + ensure the qBittorrent client exists. |
 | `make bootstrap-mam` | Add MyAnonamouse to Prowlarr (`make bootstrap-mam MAM_ID=...`). |
+| `make wire-mam` | Point LazyLibrarian Torznab at Prowlarr MAM indexer. |
+| `make bootstrap-kapowarr` | Apply Kapowarr defaults (FlareSolverr, concurrent DDL). |
 | `make scan` | Compare on-disk media vs Kavita index + mount check. |
 | `make scan-kavita` | Trigger Kavita scan-all (`make scan-kavita KAVITA_PASS=...`). |
 
@@ -180,4 +177,5 @@ reading apps — is in **[MIGRATION.md](MIGRATION.md)**.
 **Fresh Pi from SD (2026 Pi 5 bootstrap):** **[docs/PI-BOOTSTRAP.md](docs/PI-BOOTSTRAP.md)** —
 power, SSD guard, MAM, Suwayomi/Manga Plus, Tailscale, and `scripts/bootstrap-pi.sh`.
 Suwayomi extension picks: **[docs/SUWAYOMI-EXTENSIONS.md](docs/SUWAYOMI-EXTENSIONS.md)**.
+Kapowarr (Western comics): **[docs/KAPOWARR.md](docs/KAPOWARR.md)**.
 Day-to-day ops: **[AGENTS.md](AGENTS.md)**.

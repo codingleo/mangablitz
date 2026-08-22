@@ -114,9 +114,16 @@ docker compose up -d
 
 ### Kapowarr (:5656) — Western comics
 
-- Root folder: `/data/media/comics` (matches Kavita **Comic** library at `/comics`).
-- Monitor volumes in Kapowarr; downloads land on SSD → **scan Kavita Comic library**.
-- Not wired to MAM/Prowlarr today (DDL sources + optional torrent links).
+Full guide: **[KAPOWARR.md](KAPOWARR.md)**.
+
+- Root folder: `/data/media/comics` → Kavita **Comic** library at `/comics`.
+- Download staging: `/data/torrents/comics`.
+- **GetComics only** — no Prowlarr/MAM indexers (unlike LazyLibrarian).
+- Run `./scripts/bootstrap-kapowarr.sh` for FlareSolverr (`http://flaresolverr:8191`)
+  and concurrent direct downloads.
+- qBittorrent client: host `qbittorrent`, port `8080` (for GetComics torrent links).
+- Clear **Settings → Blocklist** to retry failed manual-search downloads.
+- After imports: scan Kavita Comic library (`kavita-scan.sh`).
 
 ### Suwayomi (:4567)
 
