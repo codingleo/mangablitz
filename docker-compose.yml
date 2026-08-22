@@ -112,6 +112,12 @@ services:
     environment:
       - TZ=${TZ:-America/Sao_Paulo}
       - DOWNLOAD_AS_CBZ=true
+      # Cloudflare bypass — use compose network hostname, not localhost
+      - FLARESOLVERR_ENABLED=true
+      - FLARESOLVERR_URL=http://flaresolverr:8191
+      - FLARESOLVERR_AS_RESPONSE_FALLBACK=true
+      # Keiyoushi extension repo (Manga Plus, MangaDex, etc.) — required since v2.x
+      - EXTENSION_STORES=["https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json"]
     volumes:
       - ./config/suwayomi:/home/suwayomi/.local/share/Tachidesk
       - ./data:/data

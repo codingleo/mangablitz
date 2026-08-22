@@ -1,5 +1,5 @@
 .PHONY: up down ps logs config restart clean dirs download scan urls verify help \
-        vpn-up remote-up maintenance-up backup bootstrap-prowlarr
+        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam bootstrap-pi
 
 COMPOSE = docker compose
 
@@ -27,6 +27,8 @@ help:
 	@echo "  maintenance-up   Start stack + Diun (image-update notifications)"
 	@echo "  backup           Back up config/ to ./backups (brains only, not media)"
 	@echo "  bootstrap-prowlarr   Inventory + ensure qBittorrent client in Prowlarr"
+	@echo "  bootstrap-mam        Add MyAnonamouse to Prowlarr (needs mamId: make bootstrap-mam MAM_ID=...)"
+	@echo "  bootstrap-pi         Pi health check (run on the Pi: status + URLs)"
 	@echo ""
 
 dirs:
@@ -93,3 +95,13 @@ backup:
 
 bootstrap-prowlarr:
 	@bash scripts/bootstrap-prowlarr.sh
+
+bootstrap-mam:
+	@if [ -z "$(MAM_ID)" ]; then \
+		echo "Usage: make bootstrap-mam MAM_ID=<mamId cookie from myanonamouse.net>"; \
+		exit 1; \
+	fi
+	@bash scripts/add-mam-indexer.sh "$(MAM_ID)"
+
+bootstrap-pi:
+	@bash scripts/bootstrap-pi.sh status

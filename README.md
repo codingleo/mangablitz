@@ -167,9 +167,15 @@ These are opt-in and don't affect the base `make up` / `make verify`:
 | `make maintenance-up` | Run **Diun** → notify when container images have updates. |
 | `make backup` | Tarball `config/` (the brains) to `./backups`, excluding media. |
 | `make bootstrap-prowlarr` | Inventory Prowlarr + ensure the qBittorrent client exists. |
+| `make bootstrap-mam` | Add MyAnonamouse to Prowlarr (`make bootstrap-mam MAM_ID=...`). |
+| `make bootstrap-pi` | Health check on the Pi (`status` + URLs — run from `/srv/mangablitz`). |
 
 ## Phase 2 — Raspberry Pi + 1TB SSD
 The stack is **lift-and-shift portable** (container-internal paths + hostnames),
 so the whole `config/` moves to the Pi with near-zero re-wiring, and all images
 are arm64-ready. Full step-by-step — copy, Tailscale HTTPS, and the best iOS
 reading apps — is in **[MIGRATION.md](MIGRATION.md)**.
+
+**Fresh Pi from SD (2026 Pi 5 bootstrap):** **[docs/PI-BOOTSTRAP.md](docs/PI-BOOTSTRAP.md)** —
+power, SSD guard, MAM, Suwayomi/Manga Plus, Tailscale, and `scripts/bootstrap-pi.sh`.
+Day-to-day ops: **[AGENTS.md](AGENTS.md)**.
