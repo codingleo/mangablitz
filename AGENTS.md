@@ -35,6 +35,7 @@
 | `./scripts/bootstrap-pi.sh status` | SSD, RAM, containers, HTTP probes |
 | `./scripts/bootstrap-pi.sh urls` | LAN URLs |
 | `./scripts/add-mam-indexer.sh '<mam_id>'` | MAM → Prowlarr + LazyLibrarian Torznab |
+| `./scripts/wire-lazylibrarian-mam.sh` | Re-point LL Torznab to MAM (if stuck on Nyaa id 1) |
 | `./scripts/tailscale-serve.sh` | Kavita on HTTPS after Tailscale login |
 | `./scripts/scan-library.sh` | On-disk vs Kavita index counts |
 | `KAVITA_PASS=... ./scripts/kavita-scan.sh` | Trigger Kavita scan-all via API |
@@ -88,6 +89,10 @@ KAVITA_PASS='...' ./scripts/kavita-scan.sh   # or scan in UI → Libraries → S
 ```
 
 Typical paths: manga `/manga`, books `/books`, comics `/comics` (container paths).
+**Comics** (Marvel/DC): Kapowarr → `/data/media/comics` → Kavita **Comic** library.
+**Books** (ebooks/audio): LazyLibrarian + MAM → `/data/media/books` → Kavita **Books** library.
+Marking graphic novels **Wanted** in LazyLibrarian can work via MAM (CBR/CBZ), but series
+monitoring belongs in **Kapowarr**, not LazyLibrarian.
 Books download to `/data/torrents/books` first, then LazyLibrarian imports to
 `/data/media/books` — Kavita reads **media**, not torrents staging.
 

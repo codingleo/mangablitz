@@ -103,10 +103,20 @@ docker compose up -d
 3. Copy **`mam_id`** from **View IP locked session cookie** (not DevTools `uid`).
 4. On Pi: `./scripts/add-mam-indexer.sh '<mam_id>'` or `make bootstrap-mam MAM_ID=...`
 
-### LazyLibrarian (:5299)
+### LazyLibrarian (:5299) — ebooks / audiobooks (and some MAM comics)
 
 - Config → Downloaders → qBittorrent: `qbittorrent:8080`, `admin`, **same password as qBit UI**.
-- Torznab to Prowlarr MAM is set by `add-mam-indexer.sh`.
+- Torznab must point at **MyAnonamouse** in Prowlarr (indexer id **5**, not Nyaa id 1):
+  `./scripts/wire-lazylibrarian-mam.sh` (runs automatically from `add-mam-indexer.sh`).
+- **Wanted** does not search immediately unless you click **Manage → Wanted → Search**
+  or set **Config → Processing → Book Search Interval** (script sets 60 min).
+- Western **comic series** (Batman volumes, etc.): use **Kapowarr**, not LazyLibrarian Wanted.
+
+### Kapowarr (:5656) — Western comics
+
+- Root folder: `/data/media/comics` (matches Kavita **Comic** library at `/comics`).
+- Monitor volumes in Kapowarr; downloads land on SSD → **scan Kavita Comic library**.
+- Not wired to MAM/Prowlarr today (DDL sources + optional torrent links).
 
 ### Suwayomi (:4567)
 

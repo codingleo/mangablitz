@@ -25,12 +25,21 @@ fi
 
 api() { curl -s -H "X-Api-Key: ${KEY}" -H 'Content-Type: application/json' "$@"; }
 
-# Skip if MAM already present
+# Skip if MAM already present — still wire LazyLibrarian Torznab to the MAM indexer id.
 if api "http://localhost:9696/api/v1/indexer" | python3 -c "
 import sys, json
 sys.exit(0 if any(i.get('implementation')=='MyAnonamouse' for i in json.load(sys.stdin)) else 1)
 "; then
   echo "MyAnonamouse indexer already exists in Prowlarr."
+  MAM_IDX=$(api "http://localhost:9696/api/v1/indexer" | python3 -c "
+import sys, json
+for i in json.load(sys.stdin):
+    if i.get('implementation') == 'MyAnonamouse':
+        print(i['id']); break
+")
+  if [[ -n "${MAM_IDX}" ]]; then
+    bash "$(dirname "$0")/wire-lazylibrarian-mam.sh"
+  fi
   exit 0
 fi
 
@@ -62,30 +71,7 @@ for i in json.load(sys.stdin):
         print(i['id']); break
 ")
   if [[ -n "${MAM_IDX}" ]]; then
-    python3 - "${MAM_IDX}" <<'PY'
-import sys
-from configparser import ConfigParser
-from pathlib import Path
-idx = sys.argv[1]
-p = Path('config/lazylibrarian/config.ini')
-cfg = ConfigParser()
-cfg.read(p)
-sec = 'Torznab_0'
-if not cfg.has_section(sec):
-    cfg.add_section(sec)
-    cfg.set(sec, 'dispname', 'MyAnonamouse (via Prowlarr)')
-    cfg.set(sec, 'enabled', 'True')
-    key = Path('config/prowlarr/config.xml').read_text()
-    import re
-    api = re.search(r'<ApiKey>([^<]+)', key).group(1)
-    cfg.set(sec, 'api', api)
-    cfg.set(sec, 'categories', '7020,100014,3030,100013')
-cfg.set(sec, 'host', f'http://prowlarr:9696/{idx}/api')
-with p.open('w') as f:
-    cfg.write(f)
-print(f'LazyLibrarian Torznab_0 -> indexer id {idx}')
-PY
-    docker compose restart lazylibrarian >/dev/null 2>&1 || true
+    bash "$(dirname "$0")/wire-lazylibrarian-mam.sh"
   fi
 else
   echo "FAILED (HTTP ${code}):"
