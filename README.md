@@ -178,4 +178,5 @@ reading apps — is in **[MIGRATION.md](MIGRATION.md)**.
 
 **Fresh Pi from SD (2026 Pi 5 bootstrap):** **[docs/PI-BOOTSTRAP.md](docs/PI-BOOTSTRAP.md)** —
 power, SSD guard, MAM, Suwayomi/Manga Plus, Tailscale, and `scripts/bootstrap-pi.sh`.
+Suwayomi extension picks: **[docs/SUWAYOMI-EXTENSIONS.md](docs/SUWAYOMI-EXTENSIONS.md)**.
 Day-to-day ops: **[AGENTS.md](AGENTS.md)**.

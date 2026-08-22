@@ -61,7 +61,7 @@ status() {
   echo "--- Next steps if fresh ---"
   echo "  MAM:     ./scripts/add-mam-indexer.sh '<mam_id>'  (MAM Preferences → Security)"
   echo "  LL→qBit: LazyLibrarian Config → Downloaders (host qbittorrent, port 8080)"
-  echo "  Suwayomi: extension store in compose; install MANGA Plus under Browse → Extensions"
+  echo "  Suwayomi: docs/SUWAYOMI-EXTENSIONS.md — install MangaDex + MANGA Plus, etc."
   echo "  Remote:  ./scripts/tailscale-serve.sh after tailscale login"
   echo "  Guide:   docs/PI-BOOTSTRAP.md"
 }

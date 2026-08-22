@@ -108,12 +108,14 @@ docker compose up -d
 - Config → Downloaders → qBittorrent: `qbittorrent:8080`, `admin`, **same password as qBit UI**.
 - Torznab to Prowlarr MAM is set by `add-mam-indexer.sh`.
 
-### Suwayomi (:4567) — Manga Plus
+### Suwayomi (:4567)
 
-1. Browse → Extensions → install **MANGA Plus** (from Keiyoushi store).
-2. Settings → Server: FlareSolverr enabled, `http://flaresolverr:8191`.
-3. Downloads → `/data/media/manga` (CBZ).
-4. If catalog 403s: FlareSolverr + `FLARESOLVERR_AS_RESPONSE_FALLBACK=true` (in compose).
+1. Browse → Extensions — see **[SUWAYOMI-EXTENSIONS.md](SUWAYOMI-EXTENSIONS.md)** for which
+   sources to install (MangaDex, ComicK, Webtoons, manhwa/manhua scan groups).
+2. Minimum: **MANGA Plus** + **MangaDex** from the Keiyoushi store.
+3. Settings → Server: FlareSolverr enabled, `http://flaresolverr:8191`.
+4. Downloads → `/data/media/manga` (CBZ).
+5. If catalog 403s: FlareSolverr + `FLARESOLVERR_AS_RESPONSE_FALLBACK=true` (in compose).
 
 Manual extension store URL (if UI asks):
 

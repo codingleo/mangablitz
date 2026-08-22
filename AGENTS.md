@@ -59,6 +59,8 @@ scripts/mode.sh books      # Prowlarr + LazyLibrarian up, Suwayomi stopped
 
 - **Extensions:** v2.x needs an extension **store URL** (in compose as `EXTENSION_STORES`).
   Keiyoushi: `https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json`
+- **Which to install:** [docs/SUWAYOMI-EXTENSIONS.md](docs/SUWAYOMI-EXTENSIONS.md) — MangaDex,
+  ComicK, Webtoons, manhwa/manhua scan groups.
 - **FlareSolverr:** Suwayomi uses `http://flaresolverr:8191` — separate from Prowlarr's
   FlareSolverr proxy setting. Env vars in `docker-compose.yml`.
 - **Downloads:** `/data/media/manga` (CBZ) → Kavita manga library.
