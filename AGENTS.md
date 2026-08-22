@@ -36,6 +36,8 @@
 | `./scripts/bootstrap-pi.sh urls` | LAN URLs |
 | `./scripts/add-mam-indexer.sh '<mam_id>'` | MAM → Prowlarr + LazyLibrarian Torznab |
 | `./scripts/tailscale-serve.sh` | Kavita on HTTPS after Tailscale login |
+| `./scripts/scan-library.sh` | On-disk vs Kavita index counts |
+| `KAVITA_PASS=... ./scripts/kavita-scan.sh` | Trigger Kavita scan-all via API |
 | `scripts/mode.sh books\|manga\|status` | Memory toggle if full stack is too tight |
 
 Step-by-step from blank SD: **[docs/PI-BOOTSTRAP.md](docs/PI-BOOTSTRAP.md)**.
@@ -72,6 +74,22 @@ scripts/mode.sh books      # Prowlarr + LazyLibrarian up, Suwayomi stopped
   saves to `/data/torrents/books`; incomplete → `/data/torrents/incomplete`.
 - **Guard:** `/etc/systemd/system/docker.service.d/ssd-mount.conf` →
   `[Unit] RequiresMountsFor=/mnt/ssd`.
+
+## Kavita does not auto-sync
+
+LazyLibrarian, Suwayomi, and Kapowarr write to `data/media/*` but **Kavita only
+indexes on library scan** (folder watching is unreliable on Docker bind mounts).
+
+After new downloads:
+
+```bash
+./scripts/scan-library.sh              # compare disk vs index
+KAVITA_PASS='...' ./scripts/kavita-scan.sh   # or scan in UI → Libraries → Scan All
+```
+
+Typical paths: manga `/manga`, books `/books`, comics `/comics` (container paths).
+Books download to `/data/torrents/books` first, then LazyLibrarian imports to
+`/data/media/books` — Kavita reads **media**, not torrents staging.
 
 ## ⚠️ Power / USB — watch `vcgencmd get_throttled`
 

@@ -1,4 +1,4 @@
-.PHONY: up down ps logs config restart clean dirs download scan urls verify help \
+.PHONY: up down ps logs config restart clean dirs download scan scan-kavita urls verify help \
         vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam bootstrap-pi
 
 COMPOSE = docker compose
@@ -18,7 +18,8 @@ help:
 	@echo "  dirs        Ensure config/ and data/ trees + .env exist"
 	@echo "  urls        Print every service web UI"
 	@echo "  download    Download manga via mloader. Usage: make download URL=<mplus-url> [LAST=1]"
-	@echo "  scan        Show mounted media inside containers (library scan proof)"
+	@echo "  scan        Compare on-disk media vs Kavita index + mount check"
+	@echo "  scan-kavita Trigger Kavita scan-all (needs KAVITA_PASS=...)"
 	@echo "  verify      Full end-to-end Phase-1 verification"
 	@echo ""
 	@echo "Optional / Phase-2:"
@@ -77,6 +78,13 @@ download: dirs
 
 scan:
 	@bash scripts/scan-library.sh
+
+scan-kavita:
+	@if [ -z "$(KAVITA_PASS)" ]; then \
+		echo "Usage: make scan-kavita KAVITA_PASS=<kavita admin password>"; \
+		exit 1; \
+	fi
+	@KAVITA_PASS="$(KAVITA_PASS)" bash scripts/kavita-scan.sh $(if $(FORCE),--force,)
 
 verify:
 	@bash scripts/verify-phase1.sh

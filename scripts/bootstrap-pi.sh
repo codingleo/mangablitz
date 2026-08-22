@@ -62,7 +62,7 @@ status() {
   echo "  MAM:     ./scripts/add-mam-indexer.sh '<mam_id>'  (MAM Preferences → Security)"
   echo "  LL→qBit: LazyLibrarian Config → Downloaders (host qbittorrent, port 8080)"
   echo "  Suwayomi: docs/SUWAYOMI-EXTENSIONS.md — install MangaDex + MANGA Plus, etc."
-  echo "  Remote:  ./scripts/tailscale-serve.sh after tailscale login"
+  echo "  Kavita:  ./scripts/scan-library.sh then KAVITA_PASS=... ./scripts/kavita-scan.sh"
   echo "  Guide:   docs/PI-BOOTSTRAP.md"
 }
 

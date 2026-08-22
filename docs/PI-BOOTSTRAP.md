@@ -127,6 +127,10 @@ https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json
 
 - First admin or restore `kavita-config/` from backup.
 - Libraries: `/manga`, `/books`, `/comics` (container paths).
+- **Does not auto-sync** — after LazyLibrarian / Suwayomi / Kapowarr downloads, run
+  `./scripts/scan-library.sh` then `KAVITA_PASS='...' ./scripts/kavita-scan.sh`
+  (or UI → Settings → Libraries → Scan All). Folder watching alone is unreliable on
+  Docker bind mounts; last full scan may be days old if you never triggered one.
 
 ### Tailscale (optional)
 

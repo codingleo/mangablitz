@@ -83,13 +83,13 @@ Do these in order — each app needs the previous one configured.
      `qbittorrent`, port `8080`).
    - Add **Kapowarr** and **LazyLibrarian** under Settings → Apps so Prowlarr
      auto-syncs indexers to them.
-4. **Kapowarr** (:5656): set root folder `/data/media/manga`, download folder
+4. **Kapowarr** (:5656): set root folder `/data/media/comics`, download folder
    `/data/torrents/comics`, and connect qBittorrent (host `qbittorrent`, port `8080`).
 5. **LazyLibrarian** (:5299): set the eBook destination `/data/media/books`,
    download dir `/data/torrents/books`, and connect qBittorrent + indexers.
-6. **Kavita** (:5000): create your admin account on first run, then add two
-   libraries pointing at `/manga` and `/books`. These map to `data/media/*`, so
-   anything Kapowarr/LazyLibrarian/mloader imports shows up after a scan.
+6. **Kavita** (:5000): create your admin account on first run, then add libraries
+   at `/manga`, `/books`, and `/comics`. After downloads, **scan libraries** —
+   Kavita does not auto-import from the *arr apps (`make scan-kavita KAVITA_PASS=...`).
 
 > Containers reach each other by name on the compose network — use `qbittorrent`,
 > `flaresolverr`, `kapowarr`, etc. as hostnames (not `localhost`) when wiring apps.
@@ -168,7 +168,8 @@ These are opt-in and don't affect the base `make up` / `make verify`:
 | `make backup` | Tarball `config/` (the brains) to `./backups`, excluding media. |
 | `make bootstrap-prowlarr` | Inventory Prowlarr + ensure the qBittorrent client exists. |
 | `make bootstrap-mam` | Add MyAnonamouse to Prowlarr (`make bootstrap-mam MAM_ID=...`). |
-| `make bootstrap-pi` | Health check on the Pi (`status` + URLs — run from `/srv/mangablitz`). |
+| `make scan` | Compare on-disk media vs Kavita index + mount check. |
+| `make scan-kavita` | Trigger Kavita scan-all (`make scan-kavita KAVITA_PASS=...`). |
 
 ## Phase 2 — Raspberry Pi + 1TB SSD
 The stack is **lift-and-shift portable** (container-internal paths + hostnames),
