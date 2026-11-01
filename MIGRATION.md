@@ -3,8 +3,8 @@
 The stack was built to be **lift-and-shift portable**: every path is
 container-internal (`/data`, `/config`) and every cross-service address is a
 container name (`qbittorrent:8080`, `http://flaresolverr:8191`). So your entire
-configuration — Prowlarr indexers, qBittorrent, Kapowarr's ComicVine key + root
-folder, Suwayomi extensions, Kavita libraries + read progress — moves with the
+configuration — Prowlarr indexers, qBittorrent, Suwayomi extensions, Kavita libraries +
+read progress — moves with the
 `config/` directory. **Near-zero re-wiring.**
 
 ## 0. Prep the Pi
@@ -24,7 +24,7 @@ On the **Mac**, with the stack stopped (`make down`) so databases are quiesced:
 # or rsync it separately/overnight if you want to carry it over.
 rsync -avz --exclude data/ ./ pi@<pi-ip>:/srv/mangablitz/
 ```
-> Stopping first matters: copying SQLite files (Prowlarr/Kapowarr/Suwayomi) while
+> Stopping first matters: copying SQLite files (Prowlarr/Suwayomi) while
 > running can capture a half-written WAL. `make down` → rsync → done.
 
 ## 2. Adjust `.env` on the Pi
@@ -44,8 +44,8 @@ make ps
 make urls
 ```
 Everything should come up already-wired. Spot-check Prowlarr (indexers present),
-Kapowarr (ComicVine key + root folder), Suwayomi (extensions installed),
-Kavita (libraries + your read progress). If anything's missing, `make
+Suwayomi (extensions installed), Kavita (libraries + your read progress). If anything's
+missing, `make
 bootstrap-prowlarr` re-adds the qBittorrent download client.
 
 ## 4. Remote access from iPhone/iPad — Tailscale + HTTPS
@@ -78,7 +78,7 @@ Enable Kavita **OPDS** under Settings → your user → OPDS to get the feed URL
 
 ## 6. Operate
 - **VPN for torrents:** `make vpn-up` (fill `VPN_*` in `.env`); then change the
-  download-client host in Prowlarr/Kapowarr from `qbittorrent` to `gluetun`.
+  download-client host in Prowlarr from `qbittorrent` to `gluetun`.
 - **SSD space:** in qBittorrent set a share-ratio limit + "remove torrent on
   completion" so seeding torrents don't fill the 1TB (imported media is a
   hardlink and survives torrent removal). **Exception: private trackers** like

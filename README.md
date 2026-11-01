@@ -13,18 +13,18 @@ lifts onto a Raspberry Pi 5 (arm64) for Phase 2.
             └──────┬──────┘
                    │ Torznab
                    ▼
-            ┌───────────────┐     GetComics/DDL      ┌─────────────┐
-            │ LazyLibrarian │                        │  Kapowarr   │
-            │    (books)    │                        │  (comics)   │
-            └───────┬───────┘                        └──────┬──────┘
-                    │                                       │
-        ┌───────────┴───────────┐              ┌────────────┴────────────┐
-        ▼                       ▼              ▼                         ▼
- ┌─────────────┐         ┌───────────┐  ┌─────────────┐          ┌───────────┐
- │ qBittorrent │         │  Suwayomi │  │ qBittorrent │          │FlareSolverr│
- │(MAM books)  │         │  (manga)  │  │(GC torrents)│          │ (Kapowarr) │
- └──────┬──────┘         └─────┬─────┘  └──────┬──────┘          └───────────┘
-        └──────────┬───────────┴───────────────┘
+            ┌───────────────┐
+            │ LazyLibrarian │──────┐
+            │    (books)    │      │
+            └───────┬───────┘      │
+                    │              │
+        ┌───────────┴──────────┐   │    ┌───────────┐
+        ▼                      ▼   ▼    ▼           │
+ ┌─────────────┐         ┌───────────┐  ┌───────────┐
+ │ qBittorrent │         │  Suwayomi │  │FlareSolverr│
+ │  (torrents) │         │  (manga)  │  │ (Suwayomi) │
+ └──────┬──────┘         └─────┬─────┘  └───────────┘
+        └──────────┬───────────┘
                    ▼
          /data/media/{manga,books,comics}  →  Kavita (scan libraries)
 ```
@@ -39,8 +39,8 @@ Everything shares a single `./data` root so imports are **instant hardlinks**
 | Kavita        | http://localhost:5000    | Reader / front-end (iPad, web)      |
 | Prowlarr      | http://localhost:9696    | Indexer/tracker manager (the brain) |
 | qBittorrent   | http://localhost:8080    | Download client (torrents)          |
-| Kapowarr      | http://localhost:5656    | Western comics (GetComics; not Prowlarr) |
 | LazyLibrarian | http://localhost:5299    | Books manager (Readarr replacement) |
+| Suwayomi      | http://localhost:4567    | Manga sources (extensions)          |
 | FlareSolverr  | http://localhost:8191    | Cloudflare solver (API, no UI)      |
 
 Run `make urls` to print these any time.
@@ -76,18 +76,18 @@ Do these in order — each app needs the previous one configured.
    - Add FlareSolverr (Settings → Indexers → add a *FlareSolverr* proxy, tag it).
    - Add qBittorrent as a download client (Settings → Download Clients, host
      `qbittorrent`, port `8080`).
-   - **LazyLibrarian only** — Prowlarr does not sync indexers to Kapowarr.
-4. **Kapowarr** (:5656): root `/data/media/comics`, download `/data/torrents/comics`,
-   FlareSolverr `http://flaresolverr:8191`, qBittorrent client — see
-   **[docs/KAPOWARR.md](docs/KAPOWARR.md)** or `make bootstrap-kapowarr`.
-5. **LazyLibrarian** (:5299): eBook destination `/data/media/books`,
+   - Add LazyLibrarian as an app (Settings → Apps) so Torznab syncs.
+4. **LazyLibrarian** (:5299): eBook destination `/data/media/books`,
    download dir `/data/torrents/books`, qBittorrent + Torznab to Prowlarr MAM
-   (`make wire-mam` if Torznab points at the wrong indexer).
+   (`make wire-mam` if Torznab points at the wrong indexer). MAM graphic novels
+   and comic packs work via **Wanted** search.
+5. **Suwayomi** (:4567): install extensions (see `docs/SUWAYOMI-EXTENSIONS.md`),
+   downloads to `/data/media/manga`.
 6. **Kavita** (:5000): libraries at `/manga`, `/books`, `/comics`. After downloads,
    **scan libraries** — Kavita does not auto-import (`make scan-kavita KAVITA_PASS=...`).
 
 > Containers reach each other by name on the compose network — use `qbittorrent`,
-> `flaresolverr`, `kapowarr`, etc. as hostnames (not `localhost`) when wiring apps.
+> `flaresolverr`, `lazylibrarian`, etc. as hostnames (not `localhost`) when wiring apps.
 
 ### 3. Official source (optional): Manga Plus via mloader
 ```bash
@@ -96,7 +96,7 @@ make download URL=https://mangaplus.shueisha.co.jp/titles/100017 LAST=1
 ```
 
 ### 4. Add books manually (optional)
-Drop EPUB/PDF into `data/media/books/` and rescan the Kavita books library.
+Drop EPUB/PDF into `data/media/books/` or CBZ/CBR into `data/media/comics/` and rescan Kavita.
 
 ## Make targets
 ```
@@ -114,7 +114,7 @@ make verify    Full end-to-end Phase-1 verification
 ## Folder Layout
 ```
 .
-├── docker-compose.yml      # 6 services (multi-arch: Mac now, Pi later)
+├── docker-compose.yml      # stack services (multi-arch: Mac now, Pi later)
 ├── .env.example            # PUID / PGID / TZ — copy to .env
 ├── Makefile
 ├── scripts/
@@ -125,10 +125,10 @@ make verify    Full end-to-end Phase-1 verification
 │   ├── free-port-5000.sh   # free macOS AirPlay port
 │   └── verify-phase1.sh    # full-stack verifier
 ├── config/                 # per-app config + DBs (gitignored)
-│   ├── prowlarr/ qbittorrent/ kapowarr/ lazylibrarian/ flaresolverr/
+│   ├── prowlarr/ qbittorrent/ lazylibrarian/ flaresolverr/ suwayomi/
 ├── data/                   # single shared root (gitignored)
 │   ├── torrents/{comics,books}/   # qBittorrent save dir
-│   └── media/{manga,books}/       # imported library → Kavita /manga, /books
+│   └── media/{manga,books,comics}/ # imported library → Kavita
 └── kavita-config/          # Kavita app config & DB
 ```
 
@@ -139,15 +139,15 @@ make verify
 docker compose config
 docker compose up -d
 docker compose ps
-for p in 5000 9696 8080 5656 5299 8191; do curl -sI localhost:$p | head -1; done
+for p in 5000 9696 8080 4567 5299 8191; do curl -sI localhost:$p | head -1; done
 # prove the shared /data mount is identical across containers:
-docker compose exec qbittorrent sh -c 'echo hi > /data/torrents/comics/_probe'
-docker compose exec kapowarr   sh -c 'cat /data/torrents/comics/_probe'   # -> hi
+docker compose exec qbittorrent sh -c 'echo hi > /data/torrents/books/_probe'
+docker compose exec lazylibrarian sh -c 'cat /data/torrents/books/_probe'   # -> hi
 docker compose down
 ```
 
 ## Notes
-- Images: linuxserver.io (Prowlarr/qBittorrent/LazyLibrarian), `mrcas/kapowarr`,
+- Images: linuxserver.io (Prowlarr/qBittorrent/LazyLibrarian), Suwayomi Tachidesk,
   `ghcr.io/flaresolverr/flaresolverr`, `ghcr.io/kareadita/kavita` — all arm64-ready.
 - **Readarr is retired**; LazyLibrarian is the active book-automation replacement.
 - Use indexers only for content you're entitled to.
@@ -164,7 +164,6 @@ These are opt-in and don't affect the base `make up` / `make verify`:
 | `make bootstrap-prowlarr` | Inventory Prowlarr + ensure the qBittorrent client exists. |
 | `make bootstrap-mam` | Add MyAnonamouse to Prowlarr (`make bootstrap-mam MAM_ID=...`). |
 | `make wire-mam` | Point LazyLibrarian Torznab at Prowlarr MAM indexer. |
-| `make bootstrap-kapowarr` | Apply Kapowarr defaults (FlareSolverr, concurrent DDL). |
 | `make scan` | Compare on-disk media vs Kavita index + mount check. |
 | `make scan-kavita` | Trigger Kavita scan-all (`make scan-kavita KAVITA_PASS=...`). |
 
@@ -177,5 +176,4 @@ reading apps — is in **[MIGRATION.md](MIGRATION.md)**.
 **Fresh Pi from SD (2026 Pi 5 bootstrap):** **[docs/PI-BOOTSTRAP.md](docs/PI-BOOTSTRAP.md)** —
 power, SSD guard, MAM, Suwayomi/Manga Plus, Tailscale, and `scripts/bootstrap-pi.sh`.
 Suwayomi extension picks: **[docs/SUWAYOMI-EXTENSIONS.md](docs/SUWAYOMI-EXTENSIONS.md)**.
-Kapowarr (Western comics): **[docs/KAPOWARR.md](docs/KAPOWARR.md)**.
 Day-to-day ops: **[AGENTS.md](AGENTS.md)**.

@@ -110,20 +110,8 @@ docker compose up -d
   `./scripts/wire-lazylibrarian-mam.sh` (runs automatically from `add-mam-indexer.sh`).
 - **Wanted** does not search immediately unless you click **Manage → Wanted → Search**
   or set **Config → Processing → Book Search Interval** (script sets 60 min).
-- Western **comic series** (Batman volumes, etc.): use **Kapowarr**, not LazyLibrarian Wanted.
-
-### Kapowarr (:5656) — Western comics
-
-Full guide: **[KAPOWARR.md](KAPOWARR.md)**.
-
-- Root folder: `/data/media/comics` → Kavita **Comic** library at `/comics`.
-- Download staging: `/data/torrents/comics`.
-- **GetComics only** — no Prowlarr/MAM indexers (unlike LazyLibrarian).
-- Run `./scripts/bootstrap-kapowarr.sh` for FlareSolverr (`http://flaresolverr:8191`)
-  and concurrent direct downloads.
-- qBittorrent client: host `qbittorrent`, port `8080` (for GetComics torrent links).
-- Clear **Settings → Blocklist** to retry failed manual-search downloads.
-- After imports: scan Kavita Comic library (`kavita-scan.sh`).
+- Western **comic packs** (CBR/CBZ on MAM): use **LazyLibrarian Wanted** or drop files into
+  `data/media/comics` manually.
 
 ### Suwayomi (:4567)
 
@@ -144,7 +132,7 @@ https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json
 
 - First admin or restore `kavita-config/` from backup.
 - Libraries: `/manga`, `/books`, `/comics` (container paths).
-- **Does not auto-sync** — after LazyLibrarian / Suwayomi / Kapowarr downloads, run
+- **Does not auto-sync** — after LazyLibrarian / Suwayomi downloads, run
   `./scripts/scan-library.sh` then `KAVITA_PASS='...' ./scripts/kavita-scan.sh`
   (or UI → Settings → Libraries → Scan All). Folder watching alone is unreliable on
   Docker bind mounts; last full scan may be days old if you never triggered one.
@@ -176,7 +164,6 @@ Always-on for MAM ratio: **Kavita + qBittorrent**.
 | Prowlarr | http://mangablitz.local:9696 |
 | LazyLibrarian | http://mangablitz.local:5299 |
 | Suwayomi | http://mangablitz.local:4567 |
-| Kapowarr | http://mangablitz.local:5656 |
 
 ## 8. Official Manga Plus without Suwayomi
 

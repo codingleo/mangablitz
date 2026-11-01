@@ -9,9 +9,8 @@
   5 (2.4 + 5 GHz). Use the **official Pi 5 USB-C PSU (5 V / 5 A, 27 W)** — phone chargers
   brown out under load.
 - **Pi online** at `mangablitz.local` (`192.168.1.205`, DHCP). Stack at `/srv/mangablitz`;
-  `data` → `/mnt/ssd/data`. **Full stack running** (books + manga + comics): Kavita,
-  qBittorrent, Prowlarr, LazyLibrarian, FlareSolverr, Suwayomi, Kapowarr (~1.5 GB RAM +
-  swap under load — monitor with `scripts/bootstrap-pi.sh status`).
+  `data` → `/mnt/ssd/data`. **Stack:** Kavita, qBittorrent, Prowlarr, LazyLibrarian,
+  FlareSolverr, Suwayomi (Kapowarr removed).
 - **Tailscale** host-installed — complete browser login then `./scripts/tailscale-serve.sh`.
 - **MAM** in Prowlarr via `./scripts/add-mam-indexer.sh` (`mam_id` from MAM Security page).
 - **Suwayomi** extension store + FlareSolverr wired in `docker-compose.yml` (see bootstrap doc).
@@ -36,7 +35,6 @@
 | `./scripts/bootstrap-pi.sh urls` | LAN URLs |
 | `./scripts/add-mam-indexer.sh '<mam_id>'` | MAM → Prowlarr + LazyLibrarian Torznab |
 | `./scripts/wire-lazylibrarian-mam.sh` | Re-point LL Torznab to MAM (if stuck on Nyaa id 1) |
-| `./scripts/bootstrap-kapowarr.sh` | Kapowarr FlareSolverr + concurrent DDL defaults |
 | `./scripts/tailscale-serve.sh` | Kavita on HTTPS after Tailscale login |
 | `./scripts/scan-library.sh` | On-disk vs Kavita index counts |
 | `KAVITA_PASS=... ./scripts/kavita-scan.sh` | Trigger Kavita scan-all via API |
@@ -46,7 +44,9 @@ Step-by-step from blank SD: **[docs/PI-BOOTSTRAP.md](docs/PI-BOOTSTRAP.md)**.
 
 ## Memory → boot profile
 
-On **2 GB**, the **full stack is running** in practice (~500 MB RAM free, swap used).
+On **2 GB**, the full stack should run more comfortably without Kapowarr (~500 MB RAM free
+with swap under load — monitor with `scripts/bootstrap-pi.sh status`).
+
 The Pi 3 **toggle** (`mode.sh`) remains the fallback if qBittorrent dies or swap balloons:
 
 - **Always-on:** Kavita + qBittorrent (MAM seeding).
@@ -70,15 +70,11 @@ scripts/mode.sh books      # Prowlarr + LazyLibrarian up, Suwayomi stopped
 - **Downloads:** `/data/media/manga` (CBZ) → Kavita manga library.
 - **mam_id** for torrent books is unrelated — that is MAM via Prowlarr/LazyLibrarian.
 
-## Kapowarr + Western comics (not Prowlarr)
+## Western comics (LazyLibrarian / MAM, not Kapowarr)
 
-- **Source:** GetComics / DDL (Mega, Pixeldrain, …) — **no** Prowlarr/Torznab/MAM indexers.
-  See [docs/KAPOWARR.md](docs/KAPOWARR.md).
-- **FlareSolverr:** `http://flaresolverr:8191` in Kapowarr Settings (separate from Prowlarr/Suwayomi).
-- **Paths:** root `/data/media/comics`, staging `/data/torrents/comics` → Kavita **Comic** `/comics`.
-- **Defaults:** `./scripts/bootstrap-kapowarr.sh` (FlareSolverr URL, concurrent DDL=3).
-- **Blocklist:** failed GetComics URLs are blocked — clear in Kapowarr Settings → Blocklist to retry.
-- **qBittorrent:** only for GetComics torrent links; MAM book torrents use LazyLibrarian.
+Kapowarr was removed from the stack. For graphic novels and comic packs on MAM, use
+**LazyLibrarian Wanted** (Torznab → Prowlarr MAM). Manual drops still work: copy CBZ/CBR
+into `data/media/comics` → Kavita **Comic** library at `/comics`.
 
 ## Downloads are locked to the SSD
 
@@ -89,8 +85,8 @@ scripts/mode.sh books      # Prowlarr + LazyLibrarian up, Suwayomi stopped
 
 ## Kavita does not auto-sync
 
-LazyLibrarian, Suwayomi, and Kapowarr write to `data/media/*` but **Kavita only
-indexes on library scan** (folder watching is unreliable on Docker bind mounts).
+LazyLibrarian and Suwayomi write to `data/media/*` but **Kavita only indexes on library
+scan** (folder watching is unreliable on Docker bind mounts).
 
 After new downloads:
 
@@ -100,10 +96,8 @@ KAVITA_PASS='...' ./scripts/kavita-scan.sh   # or scan in UI → Libraries → S
 ```
 
 Typical paths: manga `/manga`, books `/books`, comics `/comics` (container paths).
-**Comics** (Marvel/DC): Kapowarr → `/data/media/comics` → Kavita **Comic** library.
 **Books** (ebooks/audio): LazyLibrarian + MAM → `/data/media/books` → Kavita **Books** library.
-Marking graphic novels **Wanted** in LazyLibrarian can work via MAM (CBR/CBZ), but series
-monitoring belongs in **Kapowarr**, not LazyLibrarian.
+**Comics** (CBR/CBZ): LazyLibrarian MAM or manual copy → `/data/media/comics` → Kavita **Comic**.
 Books download to `/data/torrents/books` first, then LazyLibrarian imports to
 `/data/media/books` — Kavita reads **media**, not torrents staging.
 
@@ -130,9 +124,16 @@ Once on the box: `mount | grep /mnt/ssd`, `docker ps -a`, `./scripts/bootstrap-p
 
 - Compose: `/srv/mangablitz/docker-compose.yml`
 - qBittorrent conf: `config/qbittorrent/qBittorrent/qBittorrent.conf` (edit only when stopped)
+- **MAM seeding:** default `max_active_torrents=5` queues most torrents (`queuedUP`, ratio 0).
+  Run `./scripts/fix-qbit-seeding.sh` after bulk adds — targets 100 active uploads + force-start.
 - SSD guard: `/etc/systemd/system/docker.service.d/ssd-mount.conf`
 - qBittorrent peer port `56881` (MAM-safe); UPnP via `upnp-refresh.timer`
 - **Do not auto-delete MAM torrents** (ratio tracker)
+- **MAM search/download rate:** forum rule 3.1 targets forum spam; automated Torznab/API
+  hammering still triggers HTTP 400 throttles, unsatisfied limits, and account risk. Bulk scripts
+  default **45s** between searches and **`--max=10–15`** per session — wait **hours** between batches.
+  Do not run full 164-query audits in one sitting. While download-banned (unsatisfied torrents),
+  only seed — no new searches or `.torrent` pulls.
 
 ## Working conventions
 

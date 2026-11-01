@@ -18,7 +18,7 @@ data/media/*
 data/media/*/*
 !data/media/*/.gitkeep
 
-# Per-app runtime config + databases (Prowlarr, qBittorrent, Kapowarr, ...)
+# Per-app runtime config + databases (Prowlarr, qBittorrent, LazyLibrarian, ...)
 config/*
 !config/*/
 config/*/*

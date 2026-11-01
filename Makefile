@@ -1,5 +1,5 @@
 .PHONY: up down ps logs config restart clean dirs download scan scan-kavita urls verify help \
-        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-kapowarr bootstrap-pi
+        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-pi
 
 COMPOSE = docker compose
 
@@ -30,12 +30,11 @@ help:
 	@echo "  bootstrap-prowlarr   Inventory + ensure qBittorrent client in Prowlarr"
 	@echo "  bootstrap-mam        Add MyAnonamouse to Prowlarr (needs mamId: make bootstrap-mam MAM_ID=...)"
 	@echo "  wire-mam             Point LazyLibrarian Torznab at Prowlarr MAM indexer"
-	@echo "  bootstrap-kapowarr   Kapowarr FlareSolverr + concurrent DDL defaults"
 	@echo "  bootstrap-pi         Pi health check (run on the Pi: status + URLs)"
 	@echo ""
 
 dirs:
-	mkdir -p config/prowlarr config/qbittorrent config/kapowarr config/lazylibrarian config/flaresolverr
+	mkdir -p config/prowlarr config/qbittorrent config/lazylibrarian config/flaresolverr config/suwayomi
 	mkdir -p data/torrents/comics data/torrents/books data/media/manga data/media/books
 	mkdir -p kavita-config
 	@[ -f .env ] || { cp .env.example .env && echo "Created .env from .env.example"; }
@@ -67,8 +66,8 @@ urls:
 	@echo "Kavita (reader)      http://localhost:5000"
 	@echo "Prowlarr (indexers)  http://localhost:9696"
 	@echo "qBittorrent (DL)     http://localhost:8080"
-	@echo "Kapowarr (comics)    http://localhost:5656"
 	@echo "LazyLibrarian (books) http://localhost:5299"
+	@echo "Suwayomi (manga)      http://localhost:4567"
 	@echo "FlareSolverr (API)   http://localhost:8191"
 
 download: dirs
@@ -115,9 +114,6 @@ bootstrap-mam:
 
 wire-mam:
 	@bash scripts/wire-lazylibrarian-mam.sh
-
-bootstrap-kapowarr:
-	@bash scripts/bootstrap-kapowarr.sh
 
 bootstrap-pi:
 	@bash scripts/bootstrap-pi.sh status
