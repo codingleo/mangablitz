@@ -117,6 +117,12 @@ curl -m8 -o /dev/null -w '%{http_code}\n' http://mangablitz.local:8080/
 - **Ping fails** → booting, powered off, bad WiFi imager config, or **under-voltage PSU**.
 - **Ping OK but all services timeout** → memory thrash or I/O hang; power-cycle, check
   `vcgencmd get_throttled` and `free -h`.
+- **`mangablitz.local` won't resolve but the IP works** (pages "never load" by name) →
+  Avahi hit a host-name conflict at boot and renamed itself `mangablitz-2.local`
+  (`journalctl -u avahi-daemon | grep -i conflict`). Cause: Avahi announcing on Docker
+  `veth`/bridge interfaces. Fix (applied 2026-11-05): `allow-interfaces=wlan0,eth0` under
+  `[server]` in `/etc/avahi/avahi-daemon.conf`, then `sudo systemctl restart avahi-daemon`.
+  Verify from the Mac: `dns-sd -G v4 mangablitz.local`.
 
 Once on the box: `mount | grep /mnt/ssd`, `docker ps -a`, `./scripts/bootstrap-pi.sh status`.
 
