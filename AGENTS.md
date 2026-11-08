@@ -35,6 +35,8 @@
 | `./scripts/bootstrap-pi.sh urls` | LAN URLs |
 | `./scripts/add-mam-indexer.sh '<mam_id>'` | MAM → Prowlarr + LazyLibrarian Torznab |
 | `./scripts/wire-lazylibrarian-mam.sh` | Re-point LL Torznab to MAM (if stuck on Nyaa id 1) |
+| `./scripts/add-bjshare-indexer.sh '<cookie>'` | BJ-Share → Prowlarr (create or refresh cookie) + LL Torznab slot |
+| `./scripts/wire-lazylibrarian-bjshare.sh` | Re-add BJ-Share as extra LL Torznab (MAM keeps `Torznab_0`) |
 | `./scripts/tailscale-serve.sh` | Kavita on HTTPS after Tailscale login |
 | `./scripts/scan-library.sh` | On-disk vs Kavita index counts |
 | `KAVITA_PASS=... ./scripts/kavita-scan.sh` | Trigger Kavita scan-all via API |
@@ -69,6 +71,19 @@ scripts/mode.sh books      # Prowlarr + LazyLibrarian up, Suwayomi stopped
   FlareSolverr proxy setting. Env vars in `docker-compose.yml`.
 - **Downloads:** `/data/media/manga` (CBZ) → Kavita manga library.
 - **mam_id** for torrent books is unrelated — that is MAM via Prowlarr/LazyLibrarian.
+
+## BJ-Share (pt-BR private tracker)
+
+- Prowlarr Cardigann definition `bjshare`, **cookie** auth (full Cookie header, expires —
+  re-run `add-bjshare-indexer.sh` with a fresh one; it updates in place). Torrent grouping
+  must be **disabled** in the BJ-Share account settings.
+- Categories: Mangás (Prowlarr `100005`), HQs (`100012`), E-Books (`100010`), Audiobook
+  (`100011`), Revistas (`100009`). All also map to the standard 7030/7020/3030/7010.
+- LazyLibrarian uses it as an **extra** Torznab slot for books, audiobooks and comics.
+  **Manga packs** are grabbed by hand (Prowlarr search → qBit category `manga` → save path
+  `/data/media/manga`, seeded in place), then scanned in Kavita.
+- Same seeding discipline as MAM: **no auto-delete**, watch hit-and-run. Never commit the
+  cookie.
 
 ## Western comics (LazyLibrarian / MAM, not Kapowarr)
 
@@ -146,4 +161,4 @@ Once on the box: `mount | grep /mnt/ssd`, `docker ps -a`, `./scripts/bootstrap-p
 - Containers talk by name on the compose network (`qbittorrent`, `prowlarr`, …), not `localhost`.
 - LazyLibrarian → qBit: host `qbittorrent`, port `8080`, user `admin`, WebUI password.
 - Edit `qBittorrent.conf` only while qBittorrent is **stopped**.
-- Never commit `mam_id`, Tailscale keys, or app passwords to git.
+- Never commit `mam_id`, the BJ-Share cookie, Tailscale keys, or app passwords to git.

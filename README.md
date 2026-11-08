@@ -164,6 +164,8 @@ These are opt-in and don't affect the base `make up` / `make verify`:
 | `make bootstrap-prowlarr` | Inventory Prowlarr + ensure the qBittorrent client exists. |
 | `make bootstrap-mam` | Add MyAnonamouse to Prowlarr (`make bootstrap-mam MAM_ID=...`). |
 | `make wire-mam` | Point LazyLibrarian Torznab at Prowlarr MAM indexer. |
+| `make bootstrap-bjshare` | Add BJ-Share (pt-BR) to Prowlarr + LazyLibrarian (`make bootstrap-bjshare BJSHARE_COOKIE='...'`). |
+| `make wire-bjshare` | Re-add Prowlarr BJ-Share as an extra LazyLibrarian Torznab provider. |
 | `make scan` | Compare on-disk media vs Kavita index + mount check. |
 | `make scan-kavita` | Trigger Kavita scan-all (`make scan-kavita KAVITA_PASS=...`). |
 

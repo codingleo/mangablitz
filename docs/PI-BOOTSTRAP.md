@@ -103,6 +103,26 @@ docker compose up -d
 3. Copy **`mam_id`** from **View IP locked session cookie** (not DevTools `uid`).
 4. On Pi: `./scripts/add-mam-indexer.sh '<mam_id>'` or `make bootstrap-mam MAM_ID=...`
 
+### BJ-Share (pt-BR mangás, HQs, e-books, audiobooks)
+
+Prowlarr ships a `bjshare` definition (cookie login). It is an **extra** source next to MAM.
+
+1. On bj-share.info: **Configurações → Agrupamento dos torrents → Desativar → Salvar**
+   (Prowlarr can't parse grouped results).
+2. Copy the full **Cookie** request header from a logged-in tab (DevTools → Network → any
+   bj-share.info request). Cookies expire, so just re-run the script with a fresh one.
+3. On the Pi: `./scripts/add-bjshare-indexer.sh '<cookie>'` or
+   `make bootstrap-bjshare BJSHARE_COOKIE='...'`. This also adds BJ-Share to LazyLibrarian as
+   an extra Torznab slot (`wire-lazylibrarian-bjshare.sh`, MAM stays in `Torznab_0`).
+4. **Mangás** (pt-BR CBZ/CBR packs): LazyLibrarian's comic matching depends on ComicVine and
+   misses most manga, so grab these by hand: Prowlarr → Search → filter BJ-Share → category
+   *Books/Comics*. In qBittorrent, create a category **`manga`** with save path
+   `/data/media/manga` (and **`comics`** → `/data/media/comics` for HQs) and add the torrent
+   with that category. It seeds straight from the library folder, so there's no import step.
+   Then run a Kavita scan.
+5. BJ-Share enforces ratio and hit-and-run rules like MAM: **never delete a torrent before it
+   has finished seeding.**
+
 ### LazyLibrarian (:5299) — ebooks / audiobooks (and some MAM comics)
 
 - Config → Downloaders → qBittorrent: `qbittorrent:8080`, `admin`, **same password as qBit UI**.

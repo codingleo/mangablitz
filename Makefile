@@ -1,5 +1,5 @@
 .PHONY: up down ps logs config restart clean dirs download scan scan-kavita urls verify help \
-        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-pi
+        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-bjshare wire-bjshare bootstrap-pi
 
 COMPOSE = docker compose
 
@@ -30,6 +30,8 @@ help:
 	@echo "  bootstrap-prowlarr   Inventory + ensure qBittorrent client in Prowlarr"
 	@echo "  bootstrap-mam        Add MyAnonamouse to Prowlarr (needs mamId: make bootstrap-mam MAM_ID=...)"
 	@echo "  wire-mam             Point LazyLibrarian Torznab at Prowlarr MAM indexer"
+	@echo "  bootstrap-bjshare    Add BJ-Share to Prowlarr (make bootstrap-bjshare BJSHARE_COOKIE='...')"
+	@echo "  wire-bjshare         Add Prowlarr BJ-Share as extra LazyLibrarian Torznab provider"
 	@echo "  bootstrap-pi         Pi health check (run on the Pi: status + URLs)"
 	@echo ""
 
@@ -114,6 +116,16 @@ bootstrap-mam:
 
 wire-mam:
 	@bash scripts/wire-lazylibrarian-mam.sh
+
+bootstrap-bjshare:
+	@if [ -z "$$BJSHARE_COOKIE" ]; then \
+		echo "Usage: make bootstrap-bjshare BJSHARE_COOKIE='<cookie from bj-share.info>'"; \
+		exit 1; \
+	fi
+	@bash scripts/add-bjshare-indexer.sh
+
+wire-bjshare:
+	@bash scripts/wire-lazylibrarian-bjshare.sh
 
 bootstrap-pi:
 	@bash scripts/bootstrap-pi.sh status

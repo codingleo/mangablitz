@@ -27,6 +27,10 @@ if [[ -z "${MAM_IDX}" ]]; then
   exit 1
 fi
 
+# LazyLibrarian rewrites config.ini on shutdown — edit only while it is stopped.
+docker compose stop lazylibrarian >/dev/null
+trap 'docker compose start lazylibrarian >/dev/null' EXIT
+
 python3 - "${MAM_IDX}" "${KEY}" <<'PY'
 import re
 import sys
@@ -71,6 +75,5 @@ print(f"Torznab_0 -> http://prowlarr:9696/{idx}/api (MyAnonamouse)")
 print("SearchScan: SEARCH_BOOKINTERVAL=60, SCAN_INTERVAL=10")
 PY
 
-docker compose restart lazylibrarian >/dev/null 2>&1 || true
-echo "LazyLibrarian restarted."
+echo "LazyLibrarian restarting."
 echo "Next: LazyLibrarian → Manage → Wanted → Search (or wait ~60 min for scheduled search)."
