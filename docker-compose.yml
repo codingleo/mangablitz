@@ -120,6 +120,29 @@ services:
       - "4567:4567"
     restart: unless-stopped
 
+  # ---- Movies for the LG TV (opt-in: `make movies-up`) --------------------
+  # Direct playback only: disable video transcoding for the TV user in Jellyfin.
+  # Keep media read-only, and put the cache on the SSD-backed data root.
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_IMAGE_TAG:-12.4}
+    container_name: jellyfin
+    profiles: ["movies"]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./config/jellyfin:/config
+      - ./data/cache/jellyfin:/cache
+      - ./data/media/movies:/movies:ro
+      - ./data/torrents/movies:/movie-downloads:ro
+    ports:
+      - "${JELLYFIN_PORT:-8096}:8096"
+    # RAM limit requires the host's memory cgroup controller (disabled on the
+    # current Pi); monitor free -h and keep video transcoding off regardless.
+    mem_limit: ${JELLYFIN_MEMORY_LIMIT:-768m}
+    cpus: 1.0
+    restart: unless-stopped
+
   # ---- Remote access (opt-in: `--profile remote` / `make remote-up`) -------
   # Joins your Tailscale tailnet and serves Kavita over HTTPS via Tailscale Serve.
   # Needs TS_AUTHKEY in .env. On the Pi, host-install Tailscale is simpler — see

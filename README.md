@@ -155,8 +155,15 @@ docker compose down
 ## Optional / Phase-2 capabilities
 These are opt-in and don't affect the base `make up` / `make verify`:
 
+For movie playback on an LG TV over the home network, see
+**[Jellyfin + LG TV setup](docs/JELLYFIN-LG-TV.md)**. Run this on the Linux Pi;
+the movie server has a separate opt-in profile.
+The same guide covers private access outside home with Tailscale on Android.
+
 | Command | What it does |
 |---|---|
+| `make movies-up` | Start only Jellyfin for LG TV movie playback. |
+| `make movies-down` | Stop Jellyfin. |
 | `make vpn-up` | Run qBittorrent behind a **gluetun VPN** killswitch (set `VPN_*` in `.env`; then point download clients at host `gluetun`). See `docker-compose.vpn.yml`. |
 | `make remote-up` | Join **Tailscale** + serve Kavita over HTTPS (set `TS_AUTHKEY`). |
 | `make maintenance-up` | Run **Diun** → notify when container images have updates. |

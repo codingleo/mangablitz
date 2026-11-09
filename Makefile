@@ -1,5 +1,5 @@
 .PHONY: up down ps logs config restart clean dirs download scan scan-kavita urls verify help \
-        vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-bjshare wire-bjshare bootstrap-pi
+        movies-up movies-down vpn-up remote-up maintenance-up backup bootstrap-prowlarr bootstrap-mam wire-mam bootstrap-bjshare wire-bjshare bootstrap-pi
 
 COMPOSE = docker compose
 
@@ -23,6 +23,8 @@ help:
 	@echo "  verify      Full end-to-end Phase-1 verification"
 	@echo ""
 	@echo "Optional / Phase-2:"
+	@echo "  movies-up        Start only Jellyfin for LG TV playback (see docs/JELLYFIN-LG-TV.md)"
+	@echo "  movies-down      Stop Jellyfin"
 	@echo "  vpn-up           Start stack with qBittorrent behind gluetun VPN"
 	@echo "  remote-up        Start stack + Tailscale (HTTPS remote access)"
 	@echo "  maintenance-up   Start stack + Diun (image-update notifications)"
@@ -91,6 +93,13 @@ scan-kavita:
 
 verify:
 	@bash scripts/verify-phase1.sh
+
+movies-up:
+	mkdir -p config/jellyfin data/cache/jellyfin data/media/movies data/torrents/movies
+	$(COMPOSE) --profile movies up -d --no-deps jellyfin
+
+movies-down:
+	$(COMPOSE) --profile movies stop jellyfin
 
 vpn-up: dirs
 	$(COMPOSE) -f docker-compose.yml -f docker-compose.vpn.yml up -d

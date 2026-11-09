@@ -23,7 +23,7 @@
   **Ask the user for the password** — it is intentionally NOT stored in this repo.
   For non-interactive runs: `sshpass -p '<pw>' ssh codingleo@mangablitz.local '<cmd>'`.
 - `sudo` also needs the password: `echo '<pw>' | sudo -S -p '' <cmd>`.
-- **Tailscale** is a second way in: node `mangablitz.tail2a24ea.ts.net`; Kavita HTTPS after
+- **Tailscale** is a second way in: live node `mangablitz-1.tail2a24ea.ts.net`; Kavita HTTPS after
   `scripts/tailscale-serve.sh` (uses `KAVITA_PORT` from `.env`, currently **5500** on Pi).
 - Force IPv4 (`ssh -4`) — the box advertises a public IPv6 that mis-routes SSH.
 
@@ -38,6 +38,7 @@
 | `./scripts/add-bjshare-indexer.sh '<cookie>'` | BJ-Share → Prowlarr (create or refresh cookie) + LL Torznab slot |
 | `./scripts/wire-lazylibrarian-bjshare.sh` | Re-add BJ-Share as extra LL Torznab (MAM keeps `Torznab_0`) |
 | `./scripts/tailscale-serve.sh` | Kavita on HTTPS after Tailscale login |
+| `./scripts/tailscale-serve-jellyfin.sh` | Private Jellyfin HTTPS on Tailscale port 8443 |
 | `./scripts/scan-library.sh` | On-disk vs Kavita index counts |
 | `KAVITA_PASS=... ./scripts/kavita-scan.sh` | Trigger Kavita scan-all via API |
 | `scripts/mode.sh books\|manga\|status` | Memory toggle if full stack is too tight |
@@ -155,6 +156,27 @@ Once on the box: `mount | grep /mnt/ssd`, `docker ps -a`, `./scripts/bootstrap-p
   default **45s** between searches and **`--max=10–15`** per session — wait **hours** between batches.
   Do not run full 164-query audits in one sitting. While download-banned (unsatisfied torrents),
   only seed — no new searches or `.torrent` pulls.
+
+## LG TV movie playback (added 2026-11-08)
+
+- **Jellyfin** runs in the opt-in `movies` profile; start with `make movies-up`,
+  stop with `make movies-down`. LG webOS app server: `http://192.168.1.205:8096`
+  (confirm DHCP address if it changes). Guide: [docs/JELLYFIN-LG-TV.md](docs/JELLYFIN-LG-TV.md).
+- Movies library reads `/movies` (`data/media/movies`) and `/movie-downloads`
+  (`data/torrents/movies`) **read-only**. Existing movie torrents stay in place.
+  Cache is SSD-backed at `data/cache/jellyfin`; app state is `config/jellyfin`.
+- Users: `admin` for management, `TV` for playback. **Video transcoding disabled
+  for both**, audio transcoding/remuxing allowed. Previews/chapter extraction off.
+  General remote access is disabled; home subnet `192.168.1.0/24` and Tailscale
+  ranges `100.64.0.0/10`, `fd7a:115c:a1e0::/48` are explicitly treated as local.
+- **Private VPN access:** `https://mangablitz-1.tail2a24ea.ts.net:8443` via host
+  Tailscale Serve to `127.0.0.1:8096`. Clients must connect to the same tailnet.
+  Existing Kavita HTTPS stays on port 443. Known proxies are `127.0.0.1`, `::1`,
+  and the Docker gateway `172.18.0.1`; re-check the gateway after network changes.
+  No Funnel or public router port forwarding. See the Jellyfin guide for Android.
+- CPU capped at one core. The live Pi has **no memory cgroup controller**, so the
+  Compose 768 MB memory limit is **not enforced**. Check `free -h`; after initial
+  scan it had about 593 MiB available. Do not enable video transcoding on this box.
 
 ## Working conventions
 
